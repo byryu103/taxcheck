@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>가까운 세무사 | 양도세 간이 진단</title>
+    <style>
+        body { font-family: 'Pretendard', sans-serif; background-color: #f4f7f9; color: #333; line-height: 1.6; padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h1 { color: #0056b3; text-align: center; font-size: 24px; }
+        .question { margin-bottom: 20px; padding: 15px; border-bottom: 1px solid #eee; }
+        label { display: block; font-weight: bold; margin-bottom: 10px; }
+        select, input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; }
+        button { width: 100%; padding: 15px; background-color: #0056b3; color: white; border: none; border-radius: 5px; font-size: 18px; cursor: pointer; margin-top: 20px; }
+        button:hover { background-color: #003d80; }
+        #result { margin-top: 20px; padding: 20px; border-radius: 10px; display: none; }
+        .pass { background-color: #e7f3ff; border: 1px solid #0056b3; color: #0056b3; }
+        .warn { background-color: #fff4e5; border: 1px solid #ffa500; color: #664d03; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🏠 가까운 세무사 양도세 진단</h1>
+    <p style="text-align: center; font-size: 0.9em; color: #666;">간편하게 비과세 및 중과 여부를 확인해보세요.</p>
+    
+    <div class="question">
+        <label>1. 현재 세대 합산 몇 주택인가요?</label>
+        <select id="houseCount">
+            <option value="1">1주택 (비과세 검토 대상)</option>
+            <option value="2">2주택 이상 (다주택자)</option>
+        </select>
+    </div>
+
+    <div class="question">
+        <label>2. 취득 당시 '조정대상지역'이었나요?</label>
+        <select id="isTargetArea">
+            <option value="yes">예 (2년 거주 필수)</option>
+            <option value="no">아니오 (거주 요건 없음)</option>
+        </select>
+    </div>
+
+    <div class="question">
+        <label>3. 해당 주택에서 2년 이상 거주하셨나요?</label>
+        <select id="hasResided">
+            <option value="yes">예</option>
+            <option value="no">아니오</option>
+        </select>
+    </div>
+
+    <div class="question">
+        <label>4. 양도(잔금) 예정일</label>
+        <input type="date" id="transferDate" value="2026-04-10">
+    </div>
+
+    <button onclick="calculate()">진단하기</button>
+
+    <div id="result"></div>
+    
+    <p style="font-size: 12px; color: #999; margin-top: 30px; text-align: center;">
+        * 본 결과는 간이 진단이며, 정확한 세액과 요건은 반드시 법령 확인 및 세무사 상담이 필요합니다.
+    </p>
+</div>
+
+<script>
+function calculate() {
+    const houseCount = document.getElementById('houseCount').value;
+    const isTarget = document.getElementById('isTargetArea').value;
+    const hasResided = document.getElementById('hasResided').value;
+    const transferDate = new Date(document.getElementById('transferDate').value);
+    const deadline = new Date('2026-05-09');
+    
+    let resultHTML = "<h3>진단 결과</h3>";
+    let statusClass = "pass";
+
+    // 1. 비과세 판정 (기본)
+    if (houseCount === "1") {
+        if (isTarget === "yes" && hasResided === "no") {
+            resultHTML += "<p>⚠️ <strong>거주 요건 미달:</strong> 취득 당시 조정지역이므로 2년 실거주가 필요합니다. 현재는 비과세가 어려울 수 있습니다.</p>";
+            statusClass = "warn";
+        } else {
+            resultHTML += "<p>✅ <strong>비과세 가능성 높음:</strong> 1세대 1주택 비과세 요건을 충족할 가능성이 큽니다. (12억 초과분 제외)</p>";
+        }
+    } else {
+        // 2. 다주택자 중과 유예 판정
+        if (transferDate <= deadline) {
+            resultHTML += "<p>ℹ️ <strong>다주택자 중과 유예 대상:</strong> 2026년 5월 9일 이전 양도 시 기본세율이 적용됩니다.</p>";
+        } else {
+            resultHTML += "<p>🚫 <strong>중과세 주의:</strong> 양도일이 2026년 5월 10일 이후라면 다주택자 중과세율이 적용될 수 있습니다.</p>";
+            statusClass = "warn";
+        }
+    }
+
+    const resultDiv = document.getElementById('result');
+    resultDiv.innerHTML = resultHTML + "<p><strong>'가까운 세무사'에서 상세 상담을 받아보세요!</strong></p>";
+    resultDiv.className = statusClass;
+    resultDiv.style.display = "block";
+}
+</script>
+
+</body>
+</html>
